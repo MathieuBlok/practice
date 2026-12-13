@@ -19,6 +19,7 @@
     <main class="container">
         <div id="hub"></div>
         <p id="hub-error" class="error-text hidden"></p>
+        <p id="app-status" class="muted hidden"></p>
     </main>
     <script>
         // Hub: reads categories.json + modules/registry.json (a list of module.json paths) and draws the cards.
@@ -80,6 +81,34 @@
             }
         }
         init();
+
+        // Inside the Windows app: show the version and the update status (asked from the Rust side).
+        async function pollAppStatus() {
+            const box = document.getElementById("app-status");
+            box.classList.remove("hidden");
+            const tick = async () => {
+                try {
+                    const s = await window.__TAURI__.core.invoke("app_status");
+                    const [code, ...rest] = s.update.split(" ");
+                    const texts = {
+                        checking: "Controleren op updates...",
+                        uptodate: "Je hebt de nieuwste versie.",
+                        downloading: `Update ${rest.join(" ")} wordt gedownload...`,
+                        installing: "Update wordt geinstalleerd, de app herstart zo...",
+                        dev: "Ontwikkelmodus (updates staan uit).",
+                        error: "Updatecontrole mislukt."
+                    };
+                    box.textContent = `Versie ${s.version} - ${texts[code] || ""}`;
+                    box.title = code === "error" ? rest.join(" ") : "";
+                    if (["uptodate", "dev", "error"].includes(code)) return;
+                } catch (e) {
+                    return;
+                }
+                setTimeout(tick, 700);
+            };
+            tick();
+        }
+        if (platform === "desktop") pollAppStatus();
     </script>
 </body>
 </html>

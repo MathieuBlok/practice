@@ -31,6 +31,18 @@
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.ico"
-    ]
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "VERVANG_DOOR_JE_PUBLIEKE_SLEUTEL",
+      "endpoints": [
+        "https://github.com/MathieuBlok/practice/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
