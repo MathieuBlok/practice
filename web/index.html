@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Practice</title>
+    <link rel="stylesheet" href="shared/theme.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <div>
+                <h1>Practice</h1>
+                <p class="subtitle">Kies wat je wilt oefenen</p>
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        <div id="hub"></div>
+        <p id="hub-error" class="error-text hidden"></p>
+    </main>
+    <script>
+        // Hub: reads categories.json + modules/registry.json (a list of module.json paths) and draws the cards.
+        const platform = window.__TAURI__ ? "desktop" : "web"; // the Windows app will run this same page
+        const RELEASES_URL = "https://github.com/MathieuBlok/practice/releases";
+
+        async function getJson(path) {
+            const res = await fetch(path);
+            if (!res.ok) throw new Error(`${path}: ${res.status}`);
+            return res.json();
+        }
+
+        function el(tag, cls, text) {
+            const node = document.createElement(tag);
+            if (cls) node.className = cls;
+            if (text) node.textContent = text;
+            return node;
+        }
+
+        function renderCard(m) {
+            const playable = m.platforms.includes(platform) && m.entry;
+            const card = playable ? el("a", "module-card") : el("div", "module-card disabled");
+            if (playable) card.href = m.base + m.entry;
+            card.append(el("h3", "", m.name), el("p", "", m.description || ""));
+            const badge = el("span", "badge");
+            if (playable) badge.textContent = m.platforms.includes("web") ? "Website en app" : "Alleen app";
+            else if (platform === "web") {
+                badge.append("Alleen in de Windows-app ");
+                const a = el("a", "", "Downloaden");
+                a.href = RELEASES_URL;
+                badge.append(a);
+            } else badge.textContent = "Binnenkort";
+            card.append(badge);
+            return card;
+        }
+
+        async function init() {
+            try {
+                const [cats, registry] = await Promise.all([getJson("categories.json"), getJson("modules/registry.json")]);
+                const modules = await Promise.all(registry.map(async (p) => ({
+                    ...(await getJson("modules/" + p)),
+                    base: "modules/" + p.replace(/[^/]*$/, "")
+                })));
+                const hub = document.getElementById("hub");
+                cats.sort((a, b) => a.order - b.order).forEach((cat) => {
+                    const list = modules.filter((m) => m.category === cat.id);
+                    if (!list.length) return;
+                    const section = el("section", "hub-section");
+                    section.append(el("h2", "", cat.name), el("p", "muted", cat.description || ""));
+                    const grid = el("div", "module-grid");
+                    list.forEach((m) => grid.append(renderCard(m)));
+                    section.append(grid);
+                    hub.append(section);
+                });
+            } catch (err) {
+                const box = document.getElementById("hub-error");
+                box.textContent = "Kon de modules niet laden. Open de site via een server (niet als los bestand). " + err.message;
+                box.classList.remove("hidden");
+            }
+        }
+        init();
+    </script>
+</body>
+</html>

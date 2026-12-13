@@ -1,5 +1,5 @@
-const STORAGE_KEY = "trainer_state";
-const LEGACY_KEY = "landmacht_rangen_trainer_v1";
+const STORAGE_KEY = "practice.memory-trainer.state";
+const LEGACY_KEYS = ["trainer_state", "landmacht_rangen_trainer_v1"]; // old names, read once and kept as backup
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -48,13 +48,20 @@ function mergeDefaults(state) {
 
 function loadStore() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    let fromLegacy = false;
+    if (!raw) {
+      const key = LEGACY_KEYS.find((k) => localStorage.getItem(k));
+      if (key) { raw = localStorage.getItem(key); fromLegacy = true; }
+    }
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
     if (!isValidState(parsed)) return createDefaultState();
     let state = migrateState(parsed);
     if (state.version < DATA_VERSION) {
       state = mergeDefaults(state);
+      saveStore(state);
+    } else if (fromLegacy) {
       saveStore(state);
     }
     return state;

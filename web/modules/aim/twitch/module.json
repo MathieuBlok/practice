@@ -1,0 +1,13 @@
+{
+  "id": "aim-twitch",
+  "category": "aim",
+  "name": "Twitch",
+  "description": "Eén doel tegelijk rond het middendoel: 8 richtingen in 3 ringen.",
+  "platforms": [
+    "desktop"
+  ],
+  "native": {
+    "bin": "aim-trainer",
+    "mode": "twitch"
+  }
+}

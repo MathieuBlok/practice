@@ -1,0 +1,11 @@
+{
+  "id": "memory-trainer",
+  "category": "brain",
+  "name": "Memory Trainer",
+  "description": "Oefen rangen en emblemen van de Koninklijke Landmacht met meerkeuze of flashcards.",
+  "platforms": [
+    "web",
+    "desktop"
+  ],
+  "entry": "index.html"
+}

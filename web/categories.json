@@ -1,0 +1,14 @@
+[
+  {
+    "id": "aim",
+    "name": "Aim trainers",
+    "description": "Snelheid en precisie met de muis",
+    "order": 1
+  },
+  {
+    "id": "brain",
+    "name": "Brain trainers",
+    "description": "Geheugen en concentratie",
+    "order": 2
+  }
+]

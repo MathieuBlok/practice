@@ -608,3 +608,19 @@ button,
 #preset-select {
   text-overflow: ellipsis;
 }
+
+
+.back-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-right: 4px;
+}
+
+.back-link:hover {
+  color: var(--text);
+}

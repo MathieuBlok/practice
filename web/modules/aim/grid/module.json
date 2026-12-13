@@ -1,0 +1,13 @@
+{
+  "id": "aim-grid",
+  "category": "aim",
+  "name": "Grid",
+  "description": "4x4 raster met altijd 3 doelen zichtbaar. Score op nauwkeurigheid en aantal treffers.",
+  "platforms": [
+    "desktop"
+  ],
+  "native": {
+    "bin": "aim-trainer",
+    "mode": "grid"
+  }
+}

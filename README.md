@@ -1,10 +1,12 @@
 # Practice
 
-A mudular practice tool for memory, hand-eye coordination, reaction time and more.
-Progress and edits are stored in your own browser (localStorage).
+Oefenplatform met modules in categorieen (`web/categories.json`).
 
-- **Run locally:** open `index.html`, or run `python -m http.server` in this folder and visit http://localhost:8000
-- **Make your own decks in memory trainer:** tab *Beheer* (units, subcategories, items, image upload), or edit `data/defaults.js`
-- **Images:** put files in `img/svg/` or `img/jpg/` and reference them as `img/svg/name.svg`. Filenames are case-sensitive online.
-- **Backup / move between devices:** *Exporteer JSON* / *Importeer JSON* (import replaces everything on that device)
-- Only add images you are allowed to publish.
+- `web/` : website (GitHub Pages) met de hub en de web-modules
+- `web/modules/registry.json` : lijst met alle modules; elke module heeft een `module.json`
+- `web/modules/brain/memory-trainer/` : Memory Trainer (rangen en baretemblemen)
+- `aim/` modules (Grid, Twitch): komen in de Windows-app (Rust), nu alleen als beschrijving
+
+Lokaal draaien: `cd web` en `python -m http.server`, daarna http://localhost:8000
+
+Nieuwe module: map in `web/modules/<categorie>/<naam>/` met een `module.json`, en een regel in `registry.json`.
