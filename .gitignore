@@ -1,3 +1,4 @@
 target/
 node_modules/
 Thumbs.db
+desktop/src-tauri/gen/
