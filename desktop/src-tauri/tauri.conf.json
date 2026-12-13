@@ -36,7 +36,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "VERVANG_DOOR_JE_PUBLIEKE_SLEUTEL",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDUzODVEREQ4OTk1MDFCQjUKUldTMUcxQ1oyTjJGVTJKZnlvelF2ZDZLeWd4S3Q3aDJ3UjNvMWpRamNyZEV6Y1FSSFMvRDFQbHoK",
       "endpoints": [
         "https://github.com/MathieuBlok/practice/releases/latest/download/latest.json"
       ],
