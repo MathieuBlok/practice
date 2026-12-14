@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Practice",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "identifier": "nl.mathieublok.practice",
   "build": {
     "frontendDist": "../../web"
@@ -23,6 +23,7 @@
   },
   "bundle": {
     "active": true,
+    "externalBin": ["binaries/aim-trainer"],
     "targets": [
       "nsis"
     ],
