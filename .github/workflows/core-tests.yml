@@ -1,0 +1,20 @@
+name: Test game logic
+
+on:
+  push:
+    paths: ["crates/**", ".github/workflows/core-tests.yml"]
+  pull_request:
+    paths: ["crates/**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: crates -> target
+      - name: cargo test
+        working-directory: crates
+        run: cargo test --all
