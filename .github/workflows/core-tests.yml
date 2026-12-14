@@ -7,7 +7,7 @@ on:
     paths: ["crates/**"]
 
 jobs:
-  test:
+  test-core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -15,6 +15,18 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: crates -> target
-      - name: cargo test
+      - name: Test aim-core
         working-directory: crates
-        run: cargo test --all
+        run: cargo test -p aim-core
+
+  build-trainer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: crates -> target
+      - name: Compile the aim trainer window
+        working-directory: crates
+        run: cargo check -p aim-trainer

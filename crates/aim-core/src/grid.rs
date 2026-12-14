@@ -75,7 +75,7 @@ mod tests {
             assert!(a.y - TARGET_RADIUS >= 0.0 && a.y + TARGET_RADIUS <= FIELD_SIZE);
             for b in points.iter().skip(i + 1) {
                 assert!(distance(*a, *b) >= 250.0 - 1e-9);
-                assert!(distance(*a, *b) - TARGET_DIAMETER >= 175.0 - 1e-9);
+                assert!(distance(*a, *b) - TARGET_DIAMETER >= 250.0 - TARGET_DIAMETER - 1e-9);
             }
         }
     }

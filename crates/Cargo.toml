@@ -1,4 +1,4 @@
 # Separate workspace for the Rust game crates. (The Tauri launcher in ../desktop has its own build.)
 [workspace]
 resolver = "2"
-members = ["aim-core"]
+members = ["aim-core", "aim-trainer"]

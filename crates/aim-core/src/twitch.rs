@@ -1,6 +1,6 @@
 //! Twitch: one target at a time. The centre target comes first; after it, one random outer target
 //! (8 compass directions x 3 rings = 24, all equally likely); after that, the centre again, and so on.
-//! Ring distances are measured centre to centre: ring r is r x (75 + 40) units from the middle,
+//! Ring distances are measured centre to centre: ring r is r x (100 + 40) = r x 140 units from the middle,
 //! so there are exactly 40 units between the edges of neighbouring targets in a line.
 
 use std::f64::consts::PI;
@@ -82,14 +82,14 @@ mod tests {
     }
 
     #[test]
-    fn rings_are_115_230_345_from_the_middle_with_40_between_edges() {
+    fn rings_are_spaced_by_diameter_plus_gap_with_40_between_edges() {
         let center = Twitch::target_for(CENTER_ID).pos;
         for dir in 0..DIRECTIONS {
             let mut previous = 0.0;
             for ring in 1..=RINGS {
                 let d = distance(center, Twitch::target_for(Twitch::outer_id(ring, dir)).pos);
-                assert!((d - ring as f64 * 115.0).abs() < 1e-9);
-                assert!((d - previous - TARGET_DIAMETER - 40.0).abs() < 1e-9);
+                assert!((d - ring as f64 * (TARGET_DIAMETER + RING_GAP)).abs() < 1e-9);
+                assert!((d - previous - TARGET_DIAMETER - RING_GAP).abs() < 1e-9);
                 previous = d;
             }
         }
@@ -99,8 +99,9 @@ mod tests {
     fn north_is_up_and_east_is_right() {
         let north = Twitch::target_for(Twitch::outer_id(1, 0)).pos;
         let east = Twitch::target_for(Twitch::outer_id(1, 2)).pos;
-        assert!((north.x - 500.0).abs() < 1e-9 && (north.y - 385.0).abs() < 1e-9);
-        assert!((east.x - 615.0).abs() < 1e-9 && (east.y - 500.0).abs() < 1e-9);
+        let step = TARGET_DIAMETER + RING_GAP;
+        assert!((north.x - 500.0).abs() < 1e-9 && (north.y - (500.0 - step)).abs() < 1e-9);
+        assert!((east.x - (500.0 + step)).abs() < 1e-9 && (east.y - 500.0).abs() < 1e-9);
     }
 
     #[test]

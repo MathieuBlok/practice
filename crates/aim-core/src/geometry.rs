@@ -1,7 +1,7 @@
-//! The play field is 1000 x 1000 "logical" units; the window scales it. Targets are circles of 75 units.
+//! The play field is 1000 x 1000 "logical" units; the window scales it. Targets are circles of 100 units.
 
 pub const FIELD_SIZE: f64 = 1000.0;
-pub const TARGET_DIAMETER: f64 = 75.0;
+pub const TARGET_DIAMETER: f64 = 100.0;
 pub const TARGET_RADIUS: f64 = TARGET_DIAMETER / 2.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
