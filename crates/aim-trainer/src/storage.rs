@@ -56,7 +56,15 @@ pub fn append_result(result: &RoundResult) {
     if fs::create_dir_all(&dir).is_err() {
         return;
     }
-    let Ok(json) = serde_json::to_string(result) else { return };
+    let Ok(mut value) = serde_json::to_value(result) else { return };
+    if let Some(map) = value.as_object_mut() {
+        let played_at = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        map.insert("played_at".to_owned(), serde_json::Value::from(played_at));
+    }
+    let json = value.to_string();
     match OpenOptions::new().create(true).append(true).open(dir.join("history.jsonl")) {
         Ok(mut file) => {
             if let Err(e) = writeln!(file, "{json}") {

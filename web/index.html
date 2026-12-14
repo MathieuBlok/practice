@@ -19,6 +19,11 @@
     <main class="container">
         <div id="hub"></div>
         <p id="hub-error" class="error-text hidden"></p>
+        <section id="aim-results" class="hub-section hidden">
+            <h2>Aim resultaten</h2>
+            <p class="muted">Records en je laatste rondes (alleen in de Windows-app).</p>
+            <div id="aim-results-body"></div>
+        </section>
         <p id="app-status" class="muted hidden"></p>
     </main>
     <script>
@@ -40,12 +45,19 @@
         }
 
         function renderCard(m) {
-            const playable = m.platforms.includes(platform) && m.entry;
-            const card = playable ? el("a", "module-card") : el("div", "module-card disabled");
-            if (playable) card.href = m.base + m.entry;
+            const native = platform === "desktop" && m.platforms.includes("desktop") && m.native;
+            const playable = native || (m.platforms.includes(platform) && m.entry);
+            const card = !playable ? el("div", "module-card disabled") : native ? el("button", "module-card") : el("a", "module-card");
+            if (native) {
+                card.type = "button";
+                card.addEventListener("click", () => launchNative(m));
+            } else if (playable) {
+                card.href = m.base + m.entry;
+            }
             card.append(el("h3", "", m.name), el("p", "", m.description || ""));
             const badge = el("span", "badge");
-            if (playable) badge.textContent = m.platforms.includes("web") ? "Website en app" : "Alleen app";
+            if (native) badge.textContent = "Opent in een eigen venster";
+            else if (playable) badge.textContent = m.platforms.includes("web") ? "Website en app" : "Alleen app";
             else if (platform === "web") {
                 badge.append("Alleen in de Windows-app ");
                 const a = el("a", "", "Downloaden");
@@ -54,6 +66,84 @@
             } else badge.textContent = "Binnenkort";
             card.append(badge);
             return card;
+        }
+
+        function showMessage(text) {
+            const box = document.getElementById("hub-error");
+            box.textContent = text;
+            box.classList.toggle("hidden", !text);
+        }
+
+        async function launchNative(m) {
+            showMessage("");
+            try {
+                await window.__TAURI__.core.invoke("launch_aim", { mode: m.native.mode });
+            } catch (err) {
+                showMessage(String(err));
+            }
+        }
+
+        const MODE_NAMES = { grid: "Grid", twitch: "Twitch" };
+        function endText(end) {
+            if (end.type === "time") return end.seconds >= 60 && end.seconds % 60 === 0 ? `${end.seconds / 60} min` : `${end.seconds} s`;
+            return `${end.targets} doelen`;
+        }
+
+        function table(headers, rows) {
+            const wrap = el("div", "table-wrap");
+            const t = el("table", "results-table");
+            const head = el("tr");
+            headers.forEach((h) => head.append(el("th", "", h)));
+            t.append(head);
+            rows.forEach((row) => {
+                const tr = el("tr");
+                row.forEach((cell) => tr.append(el("td", "", String(cell))));
+                t.append(tr);
+            });
+            wrap.append(t);
+            return wrap;
+        }
+
+        async function loadAimResults() {
+            if (platform !== "desktop") return;
+            const section = document.getElementById("aim-results");
+            const body = document.getElementById("aim-results-body");
+            let rounds = [];
+            try {
+                rounds = await window.__TAURI__.core.invoke("aim_history");
+            } catch (err) {
+                return;
+            }
+            if (!rounds.length) {
+                section.classList.add("hidden");
+                return;
+            }
+            section.classList.remove("hidden");
+
+            const best = new Map();
+            rounds.forEach((r) => {
+                const key = `${r.mode}|${endText(r.end)}`;
+                if (!best.has(key) || r.score > best.get(key).score) best.set(key, { mode: r.mode, end: endText(r.end), score: r.score });
+            });
+            const records = [...best.values()].sort((a, b) => a.mode.localeCompare(b.mode) || a.end.localeCompare(b.end, "nl", { numeric: true }));
+            const recent = rounds.slice(-10).reverse();
+
+            body.replaceChildren(
+                el("h3", "", "Records"),
+                table(["Modus", "Einde", "Beste score"], records.map((r) => [MODE_NAMES[r.mode] || r.mode, r.end, r.score])),
+                el("h3", "table-title", "Laatste rondes"),
+                table(
+                    ["Datum", "Modus", "Einde", "Score", "Nauwkeurigheid", "Treffers"],
+                    recent.map((r) => [
+                        r.played_at ? new Date(r.played_at * 1000).toLocaleString("nl-NL", { dateStyle: "short", timeStyle: "short" }) : "-",
+                        MODE_NAMES[r.mode] || r.mode,
+                        endText(r.end),
+                        r.score,
+                        `${(r.accuracy * 100).toFixed(1)}%`,
+                        r.targets_hit
+                    ])
+                )
+            );
         }
 
         async function init() {
@@ -108,7 +198,11 @@
             };
             tick();
         }
-        if (platform === "desktop") pollAppStatus();
+        if (platform === "desktop") {
+            pollAppStatus();
+            loadAimResults();
+            window.addEventListener("focus", loadAimResults); // refresh after you come back from the aim trainer
+        }
     </script>
 </body>
 </html>

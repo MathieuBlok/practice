@@ -3,6 +3,8 @@
 //! Raw input: while a round is running the OS cursor is grabbed and hidden. macroquad then reports the raw mouse
 //! movement (no Windows pointer acceleration) through `mouse_position()`; we integrate it into our own cursor.
 
+#![cfg_attr(all(not(debug_assertions), windows), windows_subsystem = "windows")]
+
 mod storage;
 mod ui;
 

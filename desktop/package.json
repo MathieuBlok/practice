@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "scripts": {
     "tauri": "tauri",
-    "dev": "tauri dev",
-    "build": "tauri build"
+    "prepare-sidecar": "node scripts/prepare-sidecar.mjs",
+    "dev": "node scripts/prepare-sidecar.mjs && tauri dev",
+    "build": "node scripts/prepare-sidecar.mjs && tauri build"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

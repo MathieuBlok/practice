@@ -22,11 +22,17 @@ jobs:
 
       - uses: swatinem/rust-cache@v2
         with:
-          workspaces: desktop/src-tauri -> target
+          workspaces: |
+            desktop/src-tauri -> target
+            crates -> target
 
       - name: Install dependencies
         working-directory: desktop
         run: npm install
+
+      - name: Build the aim trainer (it is bundled with the app)
+        working-directory: desktop
+        run: node scripts/prepare-sidecar.mjs
 
       - uses: tauri-apps/tauri-action@v1
         env:
